@@ -8,11 +8,12 @@
 :root{--bg:#f3f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#0f766e;--pri2:#14b8a6;--warn:#dc2626;--ok:#16a34a;--sh:0 1px 3px rgba(15,23,42,.08)}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c31;--tx:#e8edf6;--mut:#94a3b8;--bd:#22304d;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:150px}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:100px}
 svg{display:block}
-header{background:linear-gradient(135deg,var(--pri),#0b4f4a);color:#fff;padding:18px 18px 22px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.85;font-size:13px}header p::first-letter{text-transform:uppercase}
-main{padding:14px;margin-top:-10px}
+header{position:sticky;top:0;z-index:8;background:linear-gradient(135deg,var(--pri),#0b4f4a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:19px}
+#menu{border:0;background:rgba(255,255,255,.16);color:#fff;width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+main{padding:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .k{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--sh);border:1px solid var(--bd)}
 .k small{color:var(--mut);font-size:12px}.k b{display:block;font-size:20px;margin-top:2px}
@@ -42,10 +43,7 @@ h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font-size:16px;background:var(--card);color:var(--tx);font-family:inherit}
 .fl{display:block;margin-bottom:12px}.fl span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 8px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-nav button.on{color:var(--pri);font-weight:700}
-#fab{position:fixed;right:16px;bottom:78px;width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;z-index:6;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,118,110,.45)}
+#fab{position:fixed;right:16px;bottom:22px;width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;z-index:6;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,118,110,.45)}
 dialog{margin:auto 0 0;width:100%;max-width:none;max-height:93vh;border:0;border-radius:22px 22px 0 0;padding:0;background:var(--bg);color:var(--tx)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .fm{padding:16px 16px 24px}.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sh h3{margin:0;font-size:18px}
@@ -59,18 +57,33 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.bars i{display:block;background:linear-gradient(var(--pri2),var(--pri));border-radius:6px 6px 2px 2px;margin-bottom:4px;min-height:3px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:var(--mut);text-align:right;font-weight:600}th:first-child,td:first-child{text-align:left}
 td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
-#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90%}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90%}
 #toast.on{opacity:1}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:30}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:80%;max-width:310px;background:var(--card);z-index:31;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(0,0,0,.25)}
+#drawer.on{transform:none}
+.dh{background:linear-gradient(135deg,var(--pri),#0b4f4a);color:#fff;padding:34px 18px 18px}
+.dh b{font-size:20px;display:block}.dh small{opacity:.85;font-size:13px}
+#dnav{padding:10px}
+#dnav button{width:100%;display:flex;align-items:center;gap:14px;border:0;background:none;color:var(--tx);padding:13px 12px;border-radius:12px;font-size:16px;text-align:left}
+#dnav button span{flex:1}#dnav button.on{background:var(--bd);color:var(--pri);font-weight:700}
+#dnav em{font-style:normal;font-size:12px;font-weight:700;background:var(--bd);padding:2px 9px;border-radius:99px}#dnav em.w{background:var(--warn);color:#fff}
+.dv{margin-top:auto;padding:14px 18px;color:var(--mut);font-size:12px}
+#viewer{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
+#viewer.on{display:flex}
+#viewer img{flex:1;min-height:0;object-fit:contain;width:100%;background:#111}
+.vb{display:flex;gap:10px;padding:12px;background:#000}.vb button{flex:1;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;background:var(--pri);color:#fff}.vb button.g{background:#334155}
+.ib{display:flex;gap:10px;align-items:center}.ib img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);background:#fff}
+.ib .a{flex:none}
 </style></head><body>
-<header><h1>Mi Trabajo 2</h1><p id="fecha"></p></header>
+<header><button id="menu" onclick="drw(true)" aria-label="Menú"></button><h1 id="ttl">Mi Trabajo 2</h1></header>
 <main id="m"></main>
 <button id="fab" onclick="ed()" aria-label="Nuevo"></button>
-<nav>
-<button id="n_seg" onclick="go('seg')"></button>
-<button id="n_todos" onclick="go('todos')"></button>
-<button id="n_rep" onclick="go('rep')"></button>
-</nav>
 <div id="toast"></div>
+<div id="scrim" onclick="drw(false)"></div>
+<aside id="drawer"><div class="dh"><b>Mi Trabajo 2</b><small id="fecha"></small></div><div id="dnav"></div><div class="dv">eSIM y liberaciones</div></aside>
+<div id="viewer"><img id="vi" alt=""><div class="vb"><button class="g" onclick="cierra()">Cerrar</button><button onclick="envImg()">Compartir</button></div></div>
 
 <dialog id="dlg"><form class="fm" onsubmit="sv(event)">
 <div class="sh"><h3 id="ft">Nuevo registro</h3><button type="button" class="x" onclick="dlg.close()">✕</button></div>
@@ -89,6 +102,8 @@ td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
 <label class="fl"><span>Estado</span><select id="f_estado"><option>Pendiente</option><option>En proceso</option><option>Listo</option><option>Entregado</option></select></label>
 <label class="chk"><input type="checkbox" id="f_pagado">Ya pagó</label>
 <label class="fl"><span>Recordatorio</span><input id="f_aviso" type="date"></label>
+<div class="fl"><span>Imagen o QR (opcional)</span><div id="imgbox" class="ib"></div>
+<input type="file" id="f_file" accept="image/*" hidden onchange="pick(this)"></div>
 <label class="fl"><span>Notas</span><textarea id="f_notas" rows="2"></textarea></label>
 <button class="btn">Guardar</button>
 <button type="button" class="btn r" id="del" onclick="dl()">Eliminar registro</button>
@@ -107,6 +122,9 @@ const IC={
  check:'<polyline points="20 6 9 17 4 12"/>',
  sim:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 8h6M9 13h6M9 18h3"/>',
  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+ menu:'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+ save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
  next:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
 };
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -138,6 +156,7 @@ function card(i){
  <div class="acts">
   ${k<3?`<button class="a p" onclick="avz('${i.id}')">${ico('next',16)}${E[k+1]}</button>`:''}
   ${!i.pagado?`<button class="a" onclick="cob('${i.id}')">${ico('check',16)}Cobrado</button>`:''}
+  ${i.img?`<button class="a" onclick="vimg('${i.id}')">${ico('img',16)}QR / Imagen</button>`:''}
   ${dg?`<a class="a wa" href="https://wa.me/${dg}">${ico('msg',16)}WhatsApp</a><a class="a" href="tel:${esc(i.tel)}">${ico('phone',16)}Llamar</a>`:''}
  </div></div>`;
 }
@@ -191,21 +210,29 @@ function vRep(){
  <div class="card" style="padding:14px"><b>Ganancia últimos 7 días</b>
   <div class="bars">${dias.map(x=>`<div><i style="height:${Math.round(x.v/mx*80)}px"></i>${x.l}</div>`).join('')}</div></div>
  <div class="card" style="padding:14px"><table><tr><th></th><th>Cant.</th><th>Vendido</th><th>Ganancia</th></tr>
-  ${fila('eSIM',L.filter(i=>i.tipo=='eSIM'))}${fila('Liberaciones',L.filter(i=>i.tipo!='eSIM'))}</table></div>
- <h2 class="sec"><span>Respaldo</span></h2>
+  ${fila('eSIM',L.filter(i=>i.tipo=='eSIM'))}${fila('Liberaciones',L.filter(i=>i.tipo!='eSIM'))}</table></div>`;
+}
+function vResp(){
+ return `<p style="color:var(--mut);font-size:14px;margin:0 4px 12px">Guarda una copia de tus registros por si cambias de celular. Las imágenes y QR no se incluyen en el respaldo.</p>
  <button class="btn" onclick="exp()">Compartir respaldo</button>
  <button class="btn g" onclick="csv()">Compartir como tabla (CSV)</button>
- <label class="fl" style="margin-top:14px"><span>Restaurar: pega aquí el texto del respaldo</span><textarea id="rt" rows="3"></textarea></label>
+ <label class="fl" style="margin-top:18px"><span>Restaurar: pega aquí el texto del respaldo</span><textarea id="rt" rows="4"></textarea></label>
  <button class="btn g" onclick="imp()">Restaurar</button>`;
 }
+const TT={seg:'Seguimiento',todos:'Registros',rep:'Reporte',resp:'Respaldo'};
+let DR=false;
+function drw(o){DR=o;$('#drawer').classList.toggle('on',o);$('#scrim').classList.toggle('on',o)}
 function render(){
  $('#fecha').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
  $('#fab').innerHTML=ico('plus',28);
- [['seg','clock','Seguimiento'],['todos','list','Registros'],['rep','chart','Reporte']].forEach(x=>{const b=$('#n_'+x[0]);b.className=V==x[0]?'on':'';b.innerHTML=ico(x[1],22)+x[2]});
- $('#m').innerHTML=V=='seg'?vSeg():V=='todos'?vTodos():vRep();
+ $('#menu').innerHTML=ico('menu',24);
+ $('#ttl').textContent=TT[V];
+ const nv=D.filter(venc).length;
+ $('#dnav').innerHTML=[['seg','clock','Seguimiento',nv],['todos','list','Registros',D.length],['rep','chart','Reporte',0],['resp','save','Respaldo',0]].map(x=>`<button class="${V==x[0]?'on':''}" onclick="go('${x[0]}')">${ico(x[1],22)}<span>${x[2]}</span>${x[3]?`<em class="${x[0]=='seg'?'w':''}">${x[3]}</em>`:''}</button>`).join('');
+ $('#m').innerHTML=V=='seg'?vSeg():V=='todos'?vTodos():V=='rep'?vRep():vResp();
  if(V=='todos')lst();
 }
-function go(v){V=v;render();scrollTo(0,0)}
+function go(v){V=v;drw(false);render();scrollTo(0,0)}
 
 function setTipo(t){
  $('#f_tipo').value=t;const e=t=='eSIM';
@@ -215,20 +242,47 @@ function setTipo(t){
  $('#dl_det').innerHTML=[...new Set(D.filter(i=>i.tipo==t&&i.detalle).map(i=>i.detalle))].slice(0,40).map(x=>`<option value="${esc(x)}">`).join('');
 }
 function mgv(){const p=+$('#f_precio').value||0,c=+$('#f_costo').value||0;$('#mg').textContent=p||c?'Ganancia: '+$$(p-c):''}
+let IMGP=null,IMGCHG=false,IMGLOAD=false;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('t2img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbDo=(m,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('i',m),q=fn(t.objectStore('i'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+const idbPut=(k,v)=>idbDo('readwrite',s=>s.put(v,k));
+const idbGet=k=>idbDo('readonly',s=>s.get(k));
+const idbDel=k=>idbDo('readwrite',s=>s.delete(k));
+function reduce(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))};
+ im.onerror=()=>rej(new Error('img'));im.src=u})}
+function drawBox(){
+ const b=$('#imgbox');
+ if(IMGLOAD){b.innerHTML='<small>Cargando imagen…</small>';return}
+ b.innerHTML=IMGP?`<img src="${IMGP}" alt=""><button type="button" class="a" onclick="$('#f_file').click()">Cambiar</button><button type="button" class="a" onclick="quitaImg()">Quitar</button>`
+  :`<button type="button" class="a p" onclick="$('#f_file').click()">${ico('img',16)}Adjuntar imagen</button>`;
+}
+async function pick(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
+ try{IMGP=await reduce(f);IMGCHG=true;IMGLOAD=false;drawBox()}catch(e){toast('No se pudo leer la imagen')}
+}
+function quitaImg(){IMGP=null;IMGCHG=true;drawBox()}
 function ed(id){
  const i=D.find(x=>x.id==id)||{tipo:'eSIM',estado:'Pendiente',pagado:false};
  $('#fid').value=i.id||'';$('#ft').textContent=i.id?'Editar registro':'Nuevo registro';
  ['cliente','tel','detalle','imei','precio','costo','estado','aviso','notas'].forEach(k=>$('#f_'+k).value=i[k]??'');
  $('#f_pagado').checked=!!i.pagado;
  $('#del').style.display=i.id?'':'none';
- setTipo(i.tipo);mgv();$('#dlg').showModal();
+ IMGP=null;IMGCHG=false;IMGLOAD=!!i.img;
+ if(i.img)idbGet(i.id).then(v=>{if($('#fid').value==i.id){IMGP=v||null;IMGLOAD=false;drawBox()}}).catch(()=>{IMGLOAD=false;drawBox()});
+ drawBox();setTipo(i.tipo);mgv();$('#dlg').showModal();
 }
-function sv(e){
+async function sv(e){
  e.preventDefault();
  const imei=$('#f_imei').value.trim(),lib=$('#f_tipo').value!='eSIM';
  if(lib&&imei&&!(/^\d{15}$/.test(imei)&&luhn(imei))&&!confirm('El IMEI no parece válido. ¿Guardar de todos modos?'))return;
  const id=$('#fid').value;
  const o=id?D.find(x=>x.id==id):{id:Date.now()+'',fecha:hoy()};
+ if(IMGCHG){
+  try{if(IMGP){await idbPut(o.id,IMGP);o.img=true}else{await idbDel(o.id);o.img=false}}
+  catch(err){toast('No se pudo guardar la imagen');return}
+ }
  ['tipo','cliente','tel','detalle','estado','aviso','notas'].forEach(k=>o[k]=$('#f_'+k).value.trim());
  o.imei=lib?imei:'';
  o.precio=+$('#f_precio').value||0;o.costo=+$('#f_costo').value||0;o.pagado=$('#f_pagado').checked;
@@ -237,7 +291,7 @@ function sv(e){
 }
 function dl(){
  if(!confirm('¿Eliminar este registro?'))return;
- D=D.filter(x=>x.id!=$('#fid').value);save();$('#dlg').close();render();toast('Eliminado');
+ const did=$('#fid').value;idbDel(did).catch(()=>{});D=D.filter(x=>x.id!=did);save();$('#dlg').close();render();toast('Eliminado');
 }
 function compartir(n,t){
  if(window.Android){Android.compartir(n,t);return}
@@ -254,6 +308,31 @@ function imp(){
   if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){D=x;save();render();toast('Respaldo restaurado')}}
  catch(e){alert('El texto del respaldo no es válido')}
 }
+let VI=null;
+async function vimg(id){
+ try{const v=await idbGet(id);if(!v){toast('No se encontró la imagen');return}
+  const i=D.find(x=>x.id==id);VI={v,n:'qr-'+(i?i.cliente:'esim').replace(/[^A-Za-z0-9]+/g,'_')};
+  $('#vi').src=v;$('#viewer').classList.add('on')}catch(e){toast('No se pudo abrir la imagen')}
+}
+function cierra(){$('#viewer').classList.remove('on');VI=null}
+function envImg(){
+ if(!VI)return;
+ if(window.Android){Android.compartirImagen(VI.n,VI.v);return}
+ const a=document.createElement('a');a.href=VI.v;a.download=VI.n+'.jpg';a.click();
+}
+function atras(){
+ if($('#viewer').classList.contains('on')){cierra();return true}
+ if($('#dlg').open){$('#dlg').close();return true}
+ if(DR){drw(false);return true}
+ if(V!='seg'){go('seg');return true}
+ return false;
+}
+let tx=null,ty=0;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+ if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);
+ if(dy<60&&!$('#dlg').open&&!$('#viewer').classList.contains('on')){if(!DR&&tx<32&&dx>70)drw(true);else if(DR&&dx<-70)drw(false)}
+ tx=null},{passive:true});
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 render();
 </script></body></html>
