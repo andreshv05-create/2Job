@@ -2,12 +2,14 @@ package com.trabajo2.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -129,6 +131,27 @@ class MainActivity : Activity() {
         }
         // Selector de imágenes para adjuntar el QR de la eSIM
         web.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Trabajo 2")
+                    .setMessage(message)
+                    .setPositiveButton("Aceptar") { _, _ -> result.confirm() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Trabajo 2")
+                    .setMessage(message)
+                    .setPositiveButton("Aceptar") { _, _ -> result.confirm() }
+                    .setNegativeButton("Cancelar") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+
             override fun onShowFileChooser(
                 webView: WebView,
                 callback: ValueCallback<Array<Uri>>,
@@ -151,13 +174,25 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == 2) {
+            var detalle = "Acceso cancelado"
+            var listo = false
             try {
                 val r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)
                 val token = r.accessToken
-                if (token != null) pendienteOk?.invoke(token) else pendienteFallo?.invoke("Acceso cancelado")
+                if (token != null) {
+                    listo = true
+                    pendienteOk?.invoke(token)
+                } else {
+                    detalle = "Google no entregó el permiso"
+                }
+            } catch (e: ApiException) {
+                detalle = "Google respondió con el error ${e.statusCode}" +
+                    (if (e.statusCode == 16) " (cancelado: cerraste la pantalla o Google la bloqueó)" else "") +
+                    (if (e.statusCode == 10) " (revisa paquete y huella SHA-1 en Google Cloud)" else "")
             } catch (e: Exception) {
-                pendienteFallo?.invoke("Acceso cancelado")
+                detalle = "Acceso cancelado (${e.javaClass.simpleName}, código $resultCode)"
             }
+            if (!listo) pendienteFallo?.invoke(detalle)
             pendienteOk = null
             pendienteFallo = null
         } else if (requestCode == 1) {
