@@ -41,7 +41,7 @@ class MainActivity : Activity() {
 
     private fun conToken(silencioso: Boolean, fallo: (String) -> Unit, ok: (String) -> Unit) {
         val req = AuthorizationRequest.builder()
-            .setRequestedScopes(listOf(Scope(driveScope)))
+            .setRequestedScopes(listOf(Scope(driveScope), Scope("https://www.googleapis.com/auth/userinfo.email")))
             .build()
         Identity.getAuthorizationClient(this).authorize(req)
             .addOnSuccessListener { r ->
@@ -185,6 +185,23 @@ class MainActivity : Activity() {
                     putExtra(Intent.EXTRA_TEXT, texto)
                 }
                 startActivity(Intent.createChooser(i, "Compartir"))
+            }
+        }
+
+        @JavascriptInterface
+        fun nubeConectar() {
+            runOnUiThread {
+                conToken(false, { m -> fin("conectar", false, m, false) }) { token ->
+                    Thread {
+                        val correo = try {
+                            val (code, txt) = http(token, "GET", "https://www.googleapis.com/oauth2/v3/userinfo")
+                            if (code in 200..299) JSONObject(txt).optString("email", "") else ""
+                        } catch (e: Exception) {
+                            ""
+                        }
+                        fin("conectar", true, correo, false)
+                    }.start()
+                }
             }
         }
 
