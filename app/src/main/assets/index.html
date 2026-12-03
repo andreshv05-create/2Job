@@ -82,8 +82,23 @@ td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
 </style></head><body>
 <header><button id="menu" onclick="drw(true)" aria-label="Menú"></button><h1 id="ttl">2Job</h1></header>
 <main id="m"></main>
-<button id="fab" onclick="ed()" aria-label="Nuevo"></button>
+<button id="fab" onclick="fab()" aria-label="Nuevo"></button>
 <div id="toast"></div>
+<dialog id="dlgI"><form class="fm" onsubmit="svInv(event)">
+<div class="sh"><h3 id="fti">Nuevo en inventario</h3><button type="button" class="x" onclick="dlgI.close()">✕</button></div>
+<input type="hidden" id="iid">
+<label class="fl"><span>Nombre / plan</span><input id="i_nombre" list="dl_inv" placeholder="Ej. eSIM USA 10GB 30 días" autocomplete="off"></label>
+<datalist id="dl_inv"></datalist>
+<label class="fl"><span>Costo</span><input id="i_costo" type="number" step="any" inputmode="decimal"></label>
+<div class="fl"><span>Imagen del QR (puedes elegir varias)</span><div id="ibox"></div>
+<input type="file" id="i_file" accept="image/*" multiple hidden onchange="pickInv(this)"></div>
+<label class="fl"><span>Notas</span><textarea id="i_notas" rows="2"></textarea></label>
+<button class="btn" id="i_ok">Guardar</button>
+<button type="button" class="btn r" id="i_del" onclick="dlInv()">Eliminar</button>
+</form></dialog>
+<dialog id="dlgP"><div class="fm">
+<div class="sh"><h3>Elegir del inventario</h3><button type="button" class="x" onclick="dlgP.close()">✕</button></div>
+<div id="plist"></div></div></dialog>
 <div id="scrim" onclick="drw(false)"></div>
 <aside id="drawer"><div class="dh"><div class="logo">2<i>J</i></div><div><b>2Job</b><small id="fecha"></small></div></div><div id="dacc"></div><div id="dnav"></div><div class="dv">eSIM y liberaciones</div></aside>
 <div id="viewer"><img id="vi" alt=""><div class="vb"><button class="g" onclick="cierra()">Cerrar</button><button onclick="envImg()">Compartir</button></div></div>
@@ -92,6 +107,7 @@ td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
 <div class="sh"><h3 id="ft">Nuevo registro</h3><button type="button" class="x" onclick="dlg.close()">✕</button></div>
 <input type="hidden" id="fid"><input type="hidden" id="f_tipo" value="eSIM">
 <div class="seg"><button type="button" id="bt_e" onclick="setTipo('eSIM')">eSIM</button><button type="button" id="bt_l" onclick="setTipo('Liberación')">Liberación</button></div>
+<div id="invBox"></div>
 <label class="fl"><span>Cliente</span><input id="f_cliente" required autocomplete="off"></label>
 <label class="fl"><span>WhatsApp / Teléfono</span><input id="f_tel" type="tel" inputmode="tel"></label>
 <label class="fl"><span id="l_det">Plan / País</span><input id="f_detalle" list="dl_det" autocomplete="off"></label>
@@ -128,10 +144,13 @@ const IC={
  menu:'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
  save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
  img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+ box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
  next:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
 };
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 function load(){try{const x=JSON.parse(localStorage.t2||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
+let INV=(()=>{try{const x=JSON.parse(localStorage.t2inv||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}})();
+const saveInv=()=>{localStorage.t2inv=JSON.stringify(INV);autoNube()};
 let D=load(),V='seg',P='mes',Q='',T='',S='';
 const save=()=>{localStorage.t2=JSON.stringify(D);autoNube()};
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -236,7 +255,7 @@ function vResp(){
  <button class="btn g" onclick="csv()">Compartir como tabla (CSV)</button>`;
 }
 const GSVG='<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const TT={seg:'Seguimiento',todos:'Registros',rep:'Reporte',resp:'Respaldo'};
+const TT={seg:'Seguimiento',todos:'Registros',inv:'Inventario',rep:'Reporte',resp:'Respaldo'};
 let DR=false;
 function drw(o){DR=o;$('#drawer').classList.toggle('on',o);$('#scrim').classList.toggle('on',o)}
 function render(){
@@ -245,11 +264,11 @@ function render(){
  $('#menu').innerHTML=ico('menu',24);
  $('#ttl').textContent=TT[V];
  const nv=D.filter(venc).length;
- $('#dnav').innerHTML=[['seg','clock','Seguimiento',nv],['todos','list','Registros',D.length],['rep','chart','Reporte',0],['resp','save','Respaldo',0]].map(x=>`<button class="${V==x[0]?'on':''}" onclick="go('${x[0]}')">${ico(x[1],22)}<span>${x[2]}</span>${x[3]?`<em class="${x[0]=='seg'?'w':''}">${x[3]}</em>`:''}</button>`).join('');
+ $('#dnav').innerHTML=[['seg','clock','Seguimiento',nv],['todos','list','Registros',D.length],['inv','box','Inventario',INV.filter(x=>!x.vendida).length],['rep','chart','Reporte',0],['resp','save','Respaldo',0]].map(x=>`<button class="${V==x[0]?'on':''}" onclick="go('${x[0]}')">${ico(x[1],22)}<span>${x[2]}</span>${x[3]?`<em class="${x[0]=='seg'?'w':''}">${x[3]}</em>`:''}</button>`).join('');
  const cta=localStorage.gcuenta;
  $('#dacc').innerHTML=cta?`<div class="acc" onclick="go('resp')"><div class="av">${esc(cta[0].toUpperCase())}</div><div><b>${esc(cta)}</b><small>Google Drive conectado</small></div></div>`
   :`<button class="gbtn" onclick="drw(false);conectarG()">${GSVG}Iniciar sesión con Google</button>`;
- $('#m').innerHTML=V=='seg'?vSeg():V=='todos'?vTodos():V=='rep'?vRep():vResp();
+ $('#m').innerHTML=V=='seg'?vSeg():V=='todos'?vTodos():V=='inv'?vInv():V=='rep'?vRep():vResp();
  if(V=='todos')lst();
 }
 function go(v){V=v;drw(false);render();scrollTo(0,0)}
@@ -259,10 +278,11 @@ function setTipo(t){
  $('#bt_e').className=e?'on':'';$('#bt_l').className=e?'':'on';
  $('#imeiBox').style.display=e?'none':'';
  $('#l_det').textContent=e?'Plan / País':'Marca y modelo / Operador';
+ drawInvBox();
  $('#dl_det').innerHTML=[...new Set(D.filter(i=>i.tipo==t&&i.detalle).map(i=>i.detalle))].slice(0,40).map(x=>`<option value="${esc(x)}">`).join('');
 }
 function mgv(){const p=+$('#f_precio').value||0,c=+$('#f_costo').value||0;$('#mg').textContent=p||c?'Ganancia: '+$$(p-c):''}
-let IMGP=null,IMGCHG=false,IMGLOAD=false;
+let IMGP=null,IMGCHG=false,IMGLOAD=false,SELINV=null,SELOLD=null;
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('t2img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbDo=(m,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('i',m),q=fn(t.objectStore('i'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
 const idbPut=(k,v)=>idbDo('readwrite',s=>s.put(v,k));
@@ -289,7 +309,7 @@ function ed(id){
  ['cliente','tel','detalle','imei','precio','costo','estado','aviso','notas'].forEach(k=>$('#f_'+k).value=i[k]??'');
  $('#f_pagado').checked=!!i.pagado;
  $('#del').style.display=i.id?'':'none';
- IMGP=null;IMGCHG=false;IMGLOAD=!!i.img;
+ IMGP=null;IMGCHG=false;IMGLOAD=!!i.img;SELINV=null;SELOLD=i.inv||null;
  if(i.img)idbGet(i.id).then(v=>{if($('#fid').value==i.id){IMGP=v||null;IMGLOAD=false;drawBox()}}).catch(()=>{IMGLOAD=false;drawBox()});
  drawBox();setTipo(i.tipo);mgv();$('#dlg').showModal();
 }
@@ -306,12 +326,15 @@ async function sv(e){
  ['tipo','cliente','tel','detalle','estado','aviso','notas'].forEach(k=>o[k]=$('#f_'+k).value.trim());
  o.imei=lib?imei:'';
  o.precio=+$('#f_precio').value||0;o.costo=+$('#f_costo').value||0;o.pagado=$('#f_pagado').checked;
+ if(SELINV){const it=INV.find(x=>x.id==SELINV);if(it){it.vendida=true;it.ventaId=o.id;saveInv()}o.inv=SELINV}
  if(!id)D.unshift(o);
  save();$('#dlg').close();render();toast('Guardado');
 }
 function dl(){
  if(!confirm('¿Eliminar este registro?'))return;
- const did=$('#fid').value;idbDel(did).catch(()=>{});D=D.filter(x=>x.id!=did);save();$('#dlg').close();render();toast('Eliminado');
+ const did=$('#fid').value;idbDel(did).catch(()=>{});
+ const sv0=D.find(x=>x.id==did);if(sv0&&sv0.inv){const it=INV.find(x=>x.id==sv0.inv);if(it){it.vendida=false;delete it.ventaId;saveInv()}}
+ D=D.filter(x=>x.id!=did);save();$('#dlg').close();render();toast('Eliminado');
 }
 function compartir(n,t){
  if(window.Android){Android.compartir(n,t);return}
@@ -320,7 +343,8 @@ function compartir(n,t){
 async function armaResp(){
  const imgs={};
  for(const i of D){if(i.img){const v=await idbGet(i.id);if(v)imgs[i.id]=v}}
- return JSON.stringify({v:2,datos:D,imgs});
+ for(const i of INV){if(i.img){const v=await idbGet('inv_'+i.id);if(v)imgs['inv_'+i.id]=v}}
+ return JSON.stringify({v:3,datos:D,inv:INV,imgs});
 }
 async function exp(){
  try{
@@ -341,6 +365,7 @@ async function restaura(txt){
   if(!Array.isArray(datos))throw 0;
   if(!confirm('Esto reemplaza tus datos actuales. ¿Continuar?'))return;
   for(const i of datos){if(i.img){if(imgs[i.id])await idbPut(i.id,imgs[i.id]);else i.img=false}}
+  if(!Array.isArray(x)&&Array.isArray(x.inv)){for(const i of x.inv){if(i.img){if(imgs['inv_'+i.id])await idbPut('inv_'+i.id,imgs['inv_'+i.id]);else i.img=false}}INV=x.inv;localStorage.t2inv=JSON.stringify(INV)}
   D=datos;localStorage.t2=JSON.stringify(D);render();toast('Respaldo restaurado');
  }catch(e){alert('El respaldo no es válido')}
 }
@@ -383,10 +408,87 @@ function autoNube(){
  autoNube.h=setTimeout(async()=>{try{Android.nubeSubir(await armaResp(),true)}catch(e){}},20000);
 }
 function setAuto(c){localStorage.auto=c?'1':'0';if(c)autoNube()}
+function fab(){if(V=='inv')edInv();else ed()}
+function drawInvBox(){
+ const b=$('#invBox');if(!b)return;
+ const disp=INV.filter(x=>!x.vendida);
+ const sel=INV.find(x=>x.id==(SELINV||SELOLD));
+ if(sel){b.innerHTML=`<div class="acc" style="margin:0 0 12px;justify-content:space-between"><div><b>${esc(sel.nombre)||'eSIM'}</b><small>Del inventario</small></div>${SELINV?'<button type="button" class="a" onclick="quitaInv()">Quitar</button>':''}</div>`;return}
+ b.innerHTML=$('#f_tipo').value=='eSIM'&&!$('#fid').value?`<button type="button" class="btn g" style="margin:0 0 12px;display:flex;gap:8px;align-items:center;justify-content:center" onclick="abreInv()">${ico('box',18)}Elegir del inventario (${disp.length})</button>`:'';
+}
+function abreInv(){
+ const L=INV.filter(x=>!x.vendida);
+ $('#plist').innerHTML=L.length?L.map(x=>`<div class="card"><div class="row" onclick="elegirInv('${x.id}')"><div class="ic e">${ico('sim')}</div><div class="mid"><div class="nm">${esc(x.nombre)||'eSIM'}</div><div class="sub">${x.img?'Con QR':'Sin QR'}</div></div><div class="amt"><b>${$$(x.costo)}</b><small style="color:var(--mut)">costo</small></div></div></div>`).join('')
+  :`<div class="empty">No hay eSIM disponibles.<br>Agrégalas en la pestaña Inventario.</div>`;
+ $('#dlgP').showModal();
+}
+function elegirInv(id){
+ const it=INV.find(x=>x.id==id);if(!it)return;
+ SELINV=id;$('#f_detalle').value=it.nombre||'';$('#f_costo').value=it.costo??'';mgv();
+ $('#dlgP').close();drawInvBox();
+ if(it.img){IMGLOAD=true;IMGCHG=true;drawBox();idbGet('inv_'+id).then(v=>{IMGP=v||null;IMGLOAD=false;drawBox()}).catch(()=>{IMGLOAD=false;drawBox()})}
+}
+function quitaInv(){SELINV=null;IMGP=null;IMGCHG=true;IMGLOAD=false;drawBox();drawInvBox()}
+
+let IS='disp',IIMGS=[],ICHG=false;
+function vInv(){
+ const disp=INV.filter(x=>!x.vendida),vend=INV.filter(x=>x.vendida),L=IS=='disp'?disp:vend;
+ return `<div class="grid"><div class="k"><small>Disponibles</small><b>${disp.length}</b></div><div class="k"><small>Costo en inventario</small><b>${$$(sum(disp,x=>+x.costo||0))}</b></div></div>
+ <div class="seg"><button class="${IS=='disp'?'on':''}" onclick="IS='disp';render()">Disponibles</button><button class="${IS=='vend'?'on':''}" onclick="IS='vend';render()">Vendidas (${vend.length})</button></div>`
+ +(L.length?L.map(x=>`<div class="card"><div class="row" onclick="edInv('${x.id}')"><div class="ic e">${ico('sim')}</div><div class="mid"><div class="nm">${esc(x.nombre)||'eSIM'}</div><div class="sub">${fd(x.fecha)}${x.vendida?' · Vendida':''}</div></div><div class="amt"><b>${$$(x.costo)}</b><small style="color:var(--mut)">costo</small></div></div>
+  <div class="acts">${x.img?`<button class="a" onclick="vimg('inv_${x.id}','${esc(x.nombre)}')">${ico('img',16)}Ver QR</button>`:''}${!x.vendida?`<button class="a p" onclick="venderInv('${x.id}')">${ico('next',16)}Vender</button>`:''}</div></div>`).join('')
+  :`<div class="empty">${IS=='disp'?'No tienes eSIM disponibles.<br>Toca + para subir tus QR.':'Aún no hay vendidas.'}</div>`);
+}
+function venderInv(id){go('seg');ed();elegirInv(id)}
+function drawIbox(){
+ const b=$('#ibox'),ed1=!!$('#iid').value;
+ b.innerHTML=(IIMGS.length?`<div class="ib" style="flex-wrap:wrap">${IIMGS.map(v=>`<img src="${v}" alt="" style="width:64px;height:64px">`).join('')}</div>
+  ${!ed1&&IIMGS.length>1?`<p style="margin:6px 0;font-size:13px;color:var(--ok)">Se crearán ${IIMGS.length} registros con este nombre y costo</p>`:''}`:'')
+  +`<button type="button" class="a ${IIMGS.length?'':'p'}" style="margin-top:6px" onclick="$('#i_file').click()">${ico('img',16)}${IIMGS.length?'Cambiar imágenes':'Adjuntar imágenes'}</button>`;
+}
+async function pickInv(inp){
+ const fs=[...inp.files];inp.value='';if(!fs.length)return;
+ try{const r=[];for(const f of fs)r.push(await reduce(f));
+  IIMGS=$('#iid').value?[r[0]]:r;ICHG=true;drawIbox()}catch(e){toast('No se pudo leer una imagen')}
+}
+function edInv(id){
+ const it=INV.find(x=>x.id==id)||{};
+ $('#iid').value=it.id||'';$('#fti').textContent=it.id?'Editar inventario':'Nuevo en inventario';
+ $('#i_nombre').value=it.nombre||'';$('#i_costo').value=it.costo??'';$('#i_notas').value=it.notas||'';
+ $('#i_del').style.display=it.id?'':'none';
+ $('#dl_inv').innerHTML=[...new Set(INV.map(x=>x.nombre).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+ IIMGS=[];ICHG=false;drawIbox();
+ if(it.img)idbGet('inv_'+it.id).then(v=>{if(v&&$('#iid').value==it.id){IIMGS=[v];drawIbox()}});
+ $('#dlgI').showModal();
+}
+async function svInv(e){
+ e.preventDefault();
+ const id=$('#iid').value,n=$('#i_nombre').value.trim(),c=+$('#i_costo').value||0,no=$('#i_notas').value.trim();
+ try{
+  if(id){
+   const it=INV.find(x=>x.id==id);it.nombre=n;it.costo=c;it.notas=no;
+   if(ICHG&&IIMGS[0]){await idbPut('inv_'+id,IIMGS[0]);it.img=true}
+   toast('Guardado');
+  }else{
+   const L=IIMGS.length?IIMGS:[null];
+   for(let k=0;k<L.length;k++){
+    const it={id:Date.now()+'-'+k,nombre:n,costo:c,notas:no,fecha:hoy(),img:!!L[k],vendida:false};
+    if(L[k])await idbPut('inv_'+it.id,L[k]);
+    INV.unshift(it);
+   }
+   toast(L.length>1?L.length+' eSIM agregadas':'Agregada al inventario');
+  }
+  saveInv();$('#dlgI').close();render();
+ }catch(err){toast('No se pudo guardar')}
+}
+function dlInv(){
+ if(!confirm('¿Eliminar del inventario?'))return;
+ const id=$('#iid').value;idbDel('inv_'+id).catch(()=>{});INV=INV.filter(x=>x.id!=id);saveInv();$('#dlgI').close();render();toast('Eliminada');
+}
 let VI=null;
-async function vimg(id){
+async function vimg(id,nom){
  try{const v=await idbGet(id);if(!v){toast('No se encontró la imagen');return}
-  const i=D.find(x=>x.id==id);VI={v,n:'qr-'+(i?i.cliente:'esim').replace(/[^A-Za-z0-9]+/g,'_')};
+  const i=D.find(x=>x.id==id);VI={v,n:'qr-'+(nom||(i?i.cliente:'esim')).replace(/[^A-Za-z0-9]+/g,'_')};
   $('#vi').src=v;$('#viewer').classList.add('on')}catch(e){toast('No se pudo abrir la imagen')}
 }
 function cierra(){$('#viewer').classList.remove('on');VI=null}
@@ -397,6 +499,8 @@ function envImg(){
 }
 function atras(){
  if($('#viewer').classList.contains('on')){cierra();return true}
+ if($('#dlgP').open){$('#dlgP').close();return true}
+ if($('#dlgI').open){$('#dlgI').close();return true}
  if($('#dlg').open){$('#dlg').close();return true}
  if(DR){drw(false);return true}
  if(V!='seg'){go('seg');return true}
@@ -406,8 +510,8 @@ let tx=null,ty=0;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
 document.addEventListener('touchend',e=>{
  if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);
- if(dy<60&&!$('#dlg').open&&!$('#viewer').classList.contains('on')){if(!DR&&tx<32&&dx>70)drw(true);else if(DR&&dx<-70)drw(false)}
+ if(dy<60&&!document.querySelector('dialog[open]')&&!$('#viewer').classList.contains('on')){if(!DR&&tx<32&&dx>70)drw(true);else if(DR&&dx<-70)drw(false)}
  tx=null},{passive:true});
-$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+['dlg','dlgI','dlgP'].forEach(n=>$('#'+n).addEventListener('click',e=>{if(e.target===$('#'+n))$('#'+n).close()}));
 render();
 </script></body></html>
