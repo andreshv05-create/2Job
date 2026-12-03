@@ -14,12 +14,98 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.Scope
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var selector: ValueCallback<Array<Uri>>? = null
+
+    // ---- Google Drive (carpeta privada de la app, scope drive.appdata)
+    private val driveScope = "https://www.googleapis.com/auth/drive.appdata"
+    private val driveUrl = "https://www.googleapis.com/drive/v3/files"
+    private val uploadUrl = "https://www.googleapis.com/upload/drive/v3/files"
+    private val nombreNube = "respaldo-trabajo2.json"
+    private var descarga: String = ""
+    private var pendienteOk: ((String) -> Unit)? = null
+    private var pendienteFallo: ((String) -> Unit)? = null
+
+    private fun conToken(silencioso: Boolean, fallo: (String) -> Unit, ok: (String) -> Unit) {
+        val req = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(driveScope)))
+            .build()
+        Identity.getAuthorizationClient(this).authorize(req)
+            .addOnSuccessListener { r ->
+                if (r.hasResolution()) {
+                    if (silencioso) {
+                        fallo("Falta autorizar Google Drive")
+                    } else {
+                        pendienteOk = ok
+                        pendienteFallo = fallo
+                        try {
+                            startIntentSenderForResult(r.pendingIntent!!.intentSender, 2, null, 0, 0, 0)
+                        } catch (e: Exception) {
+                            fallo("No se pudo abrir el acceso a Google")
+                        }
+                    }
+                } else {
+                    val token = r.accessToken
+                    if (token == null) fallo("Google no entregó permiso") else ok(token)
+                }
+            }
+            .addOnFailureListener { e ->
+                val codigo = (e as? ApiException)?.statusCode
+                fallo(
+                    if (codigo != null) "Error de Google ($codigo). Revisa la configuración de Google Cloud."
+                    else (e.message ?: "Error de Google")
+                )
+            }
+    }
+
+    private fun http(token: String, metodo: String, url: String, cuerpo: ByteArray? = null, tipo: String? = null): Pair<Int, String> {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.requestMethod = metodo
+        c.connectTimeout = 20000
+        c.readTimeout = 120000
+        c.setRequestProperty("Authorization", "Bearer $token")
+        if (cuerpo != null) {
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", tipo ?: "application/json")
+            c.outputStream.use { it.write(cuerpo) }
+        }
+        val code = c.responseCode
+        val stream = if (code in 200..299) c.inputStream else c.errorStream
+        val txt = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        c.disconnect()
+        return code to txt
+    }
+
+    private fun listarNube(token: String): JSONArray {
+        val q = URLEncoder.encode("name='$nombreNube'", "UTF-8")
+        val (code, txt) = http(
+            token, "GET",
+            "$driveUrl?spaces=appDataFolder&q=$q&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)"
+        )
+        if (code !in 200..299) throw Exception("Drive respondió $code. ¿Está activada la API de Drive?")
+        return JSONObject(txt).getJSONArray("files")
+    }
+
+    private fun fin(op: String, ok: Boolean, msg: String, silencioso: Boolean) {
+        runOnUiThread {
+            web.evaluateJavascript(
+                "nubeFin(${JSONObject.quote(op)},$ok,${JSONObject.quote(msg)},$silencioso)", null
+            )
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,7 +146,17 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == 1) {
+        if (requestCode == 2) {
+            try {
+                val r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)
+                val token = r.accessToken
+                if (token != null) pendienteOk?.invoke(token) else pendienteFallo?.invoke("Acceso cancelado")
+            } catch (e: Exception) {
+                pendienteFallo?.invoke("Acceso cancelado")
+            }
+            pendienteOk = null
+            pendienteFallo = null
+        } else if (requestCode == 1) {
             selector?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             selector = null
         } else {
@@ -90,6 +186,60 @@ class MainActivity : Activity() {
                 }
                 startActivity(Intent.createChooser(i, "Compartir"))
             }
+        }
+
+        @JavascriptInterface
+        fun nubeSubir(contenido: String, silencioso: Boolean) {
+            runOnUiThread {
+                conToken(silencioso, { m -> fin("subir", false, m, silencioso) }) { token ->
+                    Thread {
+                        try {
+                            val viejos = listarNube(token)
+                            val limite = "trabajo2limite"
+                            val meta = "{\"name\":\"$nombreNube\",\"parents\":[\"appDataFolder\"]}"
+                            val cuerpo = ("--$limite\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n" +
+                                "--$limite\r\nContent-Type: application/json\r\n\r\n$contenido\r\n--$limite--")
+                                .toByteArray(Charsets.UTF_8)
+                            val (code, _) = http(token, "POST", "$uploadUrl?uploadType=multipart", cuerpo, "multipart/related; boundary=$limite")
+                            if (code !in 200..299) throw Exception("Drive respondió $code al guardar")
+                            for (i in 0 until viejos.length()) {
+                                http(token, "DELETE", "$driveUrl/${viejos.getJSONObject(i).getString("id")}")
+                            }
+                            fin("subir", true, "", silencioso)
+                        } catch (e: Exception) {
+                            fin("subir", false, e.message ?: "Error de red", silencioso)
+                        }
+                    }.start()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun nubeBajar() {
+            runOnUiThread {
+                conToken(false, { m -> fin("bajar", false, m, false) }) { token ->
+                    Thread {
+                        try {
+                            val lista = listarNube(token)
+                            if (lista.length() == 0) throw Exception("No hay respaldo en tu Google Drive")
+                            val id = lista.getJSONObject(0).getString("id")
+                            val (code, txt) = http(token, "GET", "$driveUrl/$id?alt=media")
+                            if (code !in 200..299) throw Exception("Drive respondió $code al descargar")
+                            descarga = txt
+                            fin("bajar", true, "", false)
+                        } catch (e: Exception) {
+                            fin("bajar", false, e.message ?: "Error de red", false)
+                        }
+                    }.start()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun nubeLeer(): String {
+            val d = descarga
+            descarga = ""
+            return d
         }
 
         @JavascriptInterface

@@ -130,7 +130,7 @@ const IC={
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 function load(){try{const x=JSON.parse(localStorage.t2||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
 let D=load(),V='seg',P='mes',Q='',T='',S='';
-const save=()=>localStorage.t2=JSON.stringify(D);
+const save=()=>{localStorage.t2=JSON.stringify(D);autoNube()};
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fm=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0,maximumFractionDigits:2});
 const $$=n=>fm.format(+n||0);
@@ -213,11 +213,20 @@ function vRep(){
   ${fila('eSIM',L.filter(i=>i.tipo=='eSIM'))}${fila('Liberaciones',L.filter(i=>i.tipo!='eSIM'))}</table></div>`;
 }
 function vResp(){
- return `<p style="color:var(--mut);font-size:14px;margin:0 4px 12px">Guarda una copia de tus registros <b>con sus imágenes y QR</b> por si cambias de celular. Compártela a Drive, WhatsApp o tu correo.</p>
- <button class="btn" onclick="exp()">Crear y compartir respaldo</button>
+ const u=localStorage.ultNube?new Date(localStorage.ultNube).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}):'Nunca';
+ return `<h2 class="sec"><span>Google Drive</span></h2>
+ <div class="card" style="padding:14px">
+  <p style="margin:0 0 10px;color:var(--mut);font-size:14px">Guarda tus registros <b>con imágenes y QR</b> en tu cuenta de Google. Si cambias de celular, instala la app, entra aquí y restaura.</p>
+  <p style="margin:0 0 12px;font-size:13px">Último respaldo: <b>${u}</b></p>
+  <button class="btn" onclick="nube('subir')">Guardar ahora en Google Drive</button>
+  <button class="btn g" onclick="nube('bajar')">Restaurar desde Google Drive</button>
+  <label class="chk" style="margin:14px 0 0;font-weight:500"><input type="checkbox" ${localStorage.auto=='1'?'checked':''} onchange="setAuto(this.checked)">Guardar automáticamente al hacer cambios</label>
+ </div>
+ <h2 class="sec"><span>Archivo</span></h2>
+ <button class="btn g" onclick="exp()">Crear y compartir respaldo (archivo)</button>
  <input type="file" id="rf" accept=".json,application/json,text/plain" hidden onchange="imp(this)">
  <button class="btn g" onclick="$('#rf').click()">Restaurar desde un archivo</button>
- <button class="btn g" style="margin-top:18px" onclick="csv()">Compartir como tabla (CSV)</button>`;
+ <button class="btn g" onclick="csv()">Compartir como tabla (CSV)</button>`;
 }
 const TT={seg:'Seguimiento',todos:'Registros',rep:'Reporte',resp:'Respaldo'};
 let DR=false;
@@ -297,12 +306,14 @@ function compartir(n,t){
  if(window.Android){Android.compartir(n,t);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n+'.txt';a.click();
 }
+async function armaResp(){
+ const imgs={};
+ for(const i of D){if(i.img){const v=await idbGet(i.id);if(v)imgs[i.id]=v}}
+ return JSON.stringify({v:2,datos:D,imgs});
+}
 async function exp(){
  try{
-  const imgs={};
-  for(const i of D){if(i.img){const v=await idbGet(i.id);if(v)imgs[i.id]=v}}
-  const t=JSON.stringify({v:2,datos:D,imgs});
-  const n='respaldo-trabajo2-'+hoy();
+  const t=await armaResp(),n='respaldo-trabajo2-'+hoy();
   if(window.Android){Android.compartirArchivo(n,t);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n+'.json';a.click();
  }catch(e){toast('No se pudo crear el respaldo')}
@@ -312,17 +323,41 @@ function csv(){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  compartir('trabajo2-'+hoy()+'.csv',[c.join(',')].concat(D.map(i=>[i.fecha,i.tipo,i.cliente,i.tel,i.detalle,i.imei,i.precio,i.costo,gan(i),i.estado,i.pagado?'Sí':'No'].map(q).join(','))).join('\n'));
 }
-async function imp(inp){
- const f=inp.files[0];inp.value='';if(!f)return;
+async function restaura(txt){
  try{
-  const x=JSON.parse(await f.text());
+  const x=JSON.parse(txt);
   const datos=Array.isArray(x)?x:x.datos,imgs=Array.isArray(x)?{}:(x.imgs||{});
   if(!Array.isArray(datos))throw 0;
   if(!confirm('Esto reemplaza tus datos actuales. ¿Continuar?'))return;
   for(const i of datos){if(i.img){if(imgs[i.id])await idbPut(i.id,imgs[i.id]);else i.img=false}}
-  D=datos;save();render();toast('Respaldo restaurado');
- }catch(e){alert('El archivo de respaldo no es válido')}
+  D=datos;localStorage.t2=JSON.stringify(D);render();toast('Respaldo restaurado');
+ }catch(e){alert('El respaldo no es válido')}
 }
+async function imp(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
+ restaura(await f.text());
+}
+// ---- Google Drive
+function nube(op){
+ if(!window.Android){toast('Solo disponible en la app instalada');return}
+ toast('Conectando con Google…');
+ if(op=='subir')armaResp().then(t=>Android.nubeSubir(t,false));else Android.nubeBajar();
+}
+function nubeFin(op,ok,msg,silent){
+ if(op=='subir'){
+  if(ok){localStorage.ultNube=new Date().toISOString();if(!silent)toast('Respaldo guardado en Google Drive');if(V=='resp')render()}
+  else if(!silent)alert('No se pudo guardar en Google Drive.\n'+msg);
+ }else{
+  if(!ok){alert('No se pudo restaurar.\n'+msg);return}
+  restaura(Android.nubeLeer());
+ }
+}
+function autoNube(){
+ if(localStorage.auto!='1'||!window.Android)return;
+ clearTimeout(autoNube.h);
+ autoNube.h=setTimeout(async()=>{try{Android.nubeSubir(await armaResp(),true)}catch(e){}},20000);
+}
+function setAuto(c){localStorage.auto=c?'1':'0';if(c)autoNube()}
 let VI=null;
 async function vimg(id){
  try{const v=await idbGet(id);if(!v){toast('No se encontró la imagen');return}
