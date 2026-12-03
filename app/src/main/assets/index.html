@@ -3,7 +3,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f766e">
-<link rel="manifest" href="manifest.json">
 <title>Mi Trabajo 2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:140px}
@@ -117,9 +116,10 @@ function render(){
   h+=bloque('Total',L)+bloque('📶 eSIM',L.filter(i=>i.tipo=='eSIM'))+bloque('🔓 Liberaciones',L.filter(i=>i.tipo!='eSIM'));
   h+=`<div class="k"><b>${$$(sum(L.filter(i=>!i.pagado),i=>i.precio))}</b><small>Por cobrar en este periodo</small></div>
   <h3>Respaldo</h3>
-  <button class="b" onclick="exp()">⬇️ Descargar respaldo</button>
-  <label style="display:block;margin-top:10px">Restaurar respaldo</label>
-  <input type="file" accept=".json" onchange="imp(this)">`;
+  <button class="b" onclick="exp()">⬆️ Compartir / guardar respaldo</button>
+  <label style="display:block;margin-top:10px">Restaurar: pega aquí el texto del respaldo</label>
+  <textarea id="rt" rows="3"></textarea>
+  <button class="b g" onclick="imp()">Restaurar</button>`;
  }
  $('#m').innerHTML=h;
 }
@@ -151,17 +151,16 @@ function dl(){
  D=D.filter(x=>x.id!=$('#fid').value);save();$('#dlg').close();render();
 }
 function exp(){
+ const t=JSON.stringify(D);
+ if(window.Android){Android.compartir('respaldo-trabajo2-'+hoy(),t);return}
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));
+ a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));
  a.download='respaldo-trabajo2-'+hoy()+'.json';a.click();
 }
-function imp(inp){
- const f=inp.files[0];if(!f)return;
- const r=new FileReader();
- r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;
-  if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){D=x;save();render()}}catch(e){alert('Archivo no válido')}};
- r.readAsText(f);
+function imp(){
+ try{const x=JSON.parse($('#rt').value);if(!Array.isArray(x))throw 0;
+  if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){D=x;save();render()}}
+ catch(e){alert('El texto del respaldo no es válido')}
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();
 </script></body></html>
