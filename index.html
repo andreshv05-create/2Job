@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>Mi Trabajo 2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:140px}
+header{background:#0f766e;color:#fff;padding:14px 16px;font-size:18px;font-weight:700;position:sticky;top:0;z-index:5}
+main{padding:12px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.k{background:#fff;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:20px}.k small{color:#64748b}
+.c{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;border-left:5px solid #cbd5e1;position:relative}
+.c.u{border-left-color:#dc2626;background:#fef2f2}
+.p{float:right;font-weight:700;color:#0f766e}
+.t{font-size:12px;padding:2px 8px;border-radius:99px;background:#e2e8f0;margin-right:4px}
+.s0{background:#fde68a}.s1{background:#bfdbfe}.s2{background:#bbf7d0}.s3{background:#e2e8f0}
+.ok{background:#bbf7d0}.no{background:#fecaca}
+.w{float:right;background:#16a34a;color:#fff;padding:4px 10px;border-radius:8px;font-size:13px;text-decoration:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #cbd5e1;z-index:5}
+nav button{flex:1;padding:14px 0;border:0;background:none;font-size:14px}nav button.a{color:#0f766e;font-weight:700;border-top:3px solid #0f766e}
+#fab{position:fixed;right:16px;bottom:72px;width:56px;height:56px;border-radius:50%;border:0;background:#0f766e;color:#fff;font-size:32px;z-index:6}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+label{font-size:13px;color:#475569}
+dialog{width:94%;max-width:480px;border:0;border-radius:14px;padding:16px}
+.b{padding:12px;border:0;border-radius:10px;font-size:16px;color:#fff;background:#0f766e;width:100%;margin-top:4px}
+.b.r{background:#dc2626}.b.g{background:#64748b}
+h3{margin:14px 0 6px}
+</style></head><body>
+<header>📱 Mi Trabajo 2</header>
+<main id="m"></main>
+<button id="fab" onclick="ed()">+</button>
+<nav>
+<button id="n_seg" onclick="go('seg')">⏰ Seguimiento</button>
+<button id="n_todos" onclick="go('todos')">📋 Todos</button>
+<button id="n_rep" onclick="go('rep')">📊 Reporte</button>
+</nav>
+
+<dialog id="dlg"><form onsubmit="sv(event)">
+<input type="hidden" id="fid">
+<label>Tipo</label>
+<select id="f_tipo" onchange="tg()"><option>eSIM</option><option>Liberación</option></select>
+<label>Cliente</label><input id="f_cliente" required>
+<label>WhatsApp / Teléfono</label><input id="f_tel" type="tel">
+<label id="l_det">Plan / País</label><input id="f_detalle">
+<div id="imeiBox"><label>IMEI</label><input id="f_imei" inputmode="numeric"></div>
+<label>Precio cobrado</label><input id="f_precio" type="number" step="any">
+<label>Costo</label><input id="f_costo" type="number" step="any">
+<label>Estado</label>
+<select id="f_estado"><option>Pendiente</option><option>En proceso</option><option>Listo</option><option>Entregado</option></select>
+<label><input type="checkbox" id="f_pagado" style="width:auto;margin-right:8px">Ya pagó</label><br><br>
+<label>Recordatorio (fecha)</label><input id="f_aviso" type="date">
+<label>Notas</label><textarea id="f_notas" rows="2"></textarea>
+<button class="b">Guardar</button>
+<button type="button" class="b r" id="del" onclick="dl()">Eliminar</button>
+<button type="button" class="b g" onclick="dlg.close()">Cancelar</button>
+</form></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const E=['Pendiente','En proceso','Listo','Entregado'];
+let D=JSON.parse(localStorage.t2||'[]'),V='seg',P='mes',Q='',T='';
+const save=()=>localStorage.t2=JSON.stringify(D);
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const $$=n=>'$'+(+n||0).toLocaleString('es-MX');
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function card(i){
+ const u=i.aviso&&i.aviso<=hoy()&&i.estado!='Entregado';
+ return `<div class="c ${u?'u':''}" onclick="ed('${i.id}')">
+ <span class="p">${$$(i.precio)}</span>
+ <b>${i.tipo=='eSIM'?'📶':'🔓'} ${esc(i.cliente)}</b><br>
+ <small>${esc(i.detalle)}${i.imei?' · '+esc(i.imei):''}</small><br>
+ <span class="t s${E.indexOf(i.estado)}">${i.estado}</span>
+ <span class="t ${i.pagado?'ok':'no'}">${i.pagado?'Pagado':'Debe'}</span>
+ ${i.aviso?'<small>⏰ '+i.aviso+'</small>':''}
+ ${i.tel?`<a class="w" onclick="event.stopPropagation()" href="https://wa.me/${i.tel.replace(/\D/g,'')}">WhatsApp</a>`:''}
+ </div>`;
+}
+const sum=(L,f)=>L.reduce((a,i)=>a+f(i),0);
+
+function render(){
+ ['seg','todos','rep'].forEach(v=>$('#n_'+v).className=v==V?'a':'');
+ let h='';
+ if(V=='seg'){
+  const L=D.filter(i=>i.estado!='Entregado'||!i.pagado)
+   .sort((a,b)=>(a.aviso||'9')>(b.aviso||'9')?1:-1);
+  const mes=D.filter(i=>i.fecha>=hoy().slice(0,8)+'01');
+  h+=`<div class="res">
+  <div class="k"><b>${D.filter(i=>i.estado!='Entregado').length}</b><small>Por entregar</small></div>
+  <div class="k"><b>${$$(sum(D.filter(i=>!i.pagado),i=>i.precio))}</b><small>Por cobrar</small></div>
+  <div class="k"><b>${D.filter(i=>i.aviso&&i.aviso<=hoy()&&i.estado!='Entregado').length}</b><small>Recordatorios vencidos</small></div>
+  <div class="k"><b>${$$(sum(mes,i=>i.precio-i.costo))}</b><small>Ganancia del mes</small></div></div>`;
+  h+=L.length?L.map(card).join(''):'<p align=center>Todo al día 🎉</p>';
+ }
+ if(V=='todos'){
+  h+=`<input placeholder="Buscar cliente, IMEI, plan..." value="${esc(Q)}" oninput="Q=this.value;render()">
+  <select onchange="T=this.value;render()"><option value="">Todos</option><option ${T=='eSIM'?'selected':''}>eSIM</option><option ${T=='Liberación'?'selected':''}>Liberación</option></select>`;
+  const q=Q.toLowerCase();
+  const L=D.filter(i=>(!T||i.tipo==T)&&(!q||[i.cliente,i.imei,i.detalle,i.tel].join(' ').toLowerCase().includes(q)));
+  h+=L.map(card).join('')||'<p align=center>Sin registros</p>';
+ }
+ if(V=='rep'){
+  const t=hoy();let d='0000';
+  if(P=='hoy')d=t;
+  if(P=='sem'){const x=new Date(t);x.setDate(x.getDate()-6);d=x.toISOString().slice(0,10)}
+  if(P=='mes')d=t.slice(0,8)+'01';
+  const L=D.filter(i=>i.fecha>=d);
+  const bloque=(n,l)=>`<h3>${n}</h3><div class="res">
+   <div class="k"><b>${l.length}</b><small>Cantidad</small></div>
+   <div class="k"><b>${$$(sum(l,i=>i.precio))}</b><small>Vendido</small></div>
+   <div class="k"><b>${$$(sum(l,i=>i.costo))}</b><small>Costo</small></div>
+   <div class="k"><b>${$$(sum(l,i=>i.precio-i.costo))}</b><small>Ganancia</small></div></div>`;
+  h+=`<select onchange="P=this.value;render()">
+  ${[['hoy','Hoy'],['sem','Últimos 7 días'],['mes','Este mes'],['todo','Todo']].map(x=>`<option value="${x[0]}" ${P==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+  h+=bloque('Total',L)+bloque('📶 eSIM',L.filter(i=>i.tipo=='eSIM'))+bloque('🔓 Liberaciones',L.filter(i=>i.tipo!='eSIM'));
+  h+=`<div class="k"><b>${$$(sum(L.filter(i=>!i.pagado),i=>i.precio))}</b><small>Por cobrar en este periodo</small></div>
+  <h3>Respaldo</h3>
+  <button class="b" onclick="exp()">⬇️ Descargar respaldo</button>
+  <label style="display:block;margin-top:10px">Restaurar respaldo</label>
+  <input type="file" accept=".json" onchange="imp(this)">`;
+ }
+ $('#m').innerHTML=h;
+}
+function go(v){V=v;render();scrollTo(0,0)}
+function tg(){
+ const e=$('#f_tipo').value=='eSIM';
+ $('#imeiBox').style.display=e?'none':'';
+ $('#l_det').textContent=e?'Plan / País':'Marca y modelo / Operador';
+}
+function ed(id){
+ const i=D.find(x=>x.id==id)||{tipo:'eSIM',estado:'Pendiente',pagado:false};
+ $('#fid').value=i.id||'';
+ ['tipo','cliente','tel','detalle','imei','precio','costo','estado','aviso','notas'].forEach(k=>$('#f_'+k).value=i[k]??'');
+ $('#f_pagado').checked=!!i.pagado;
+ $('#del').style.display=i.id?'':'none';
+ tg();$('#dlg').showModal();
+}
+function sv(e){
+ e.preventDefault();
+ const id=$('#fid').value;
+ const o=id?D.find(x=>x.id==id):{id:Date.now()+'',fecha:hoy()};
+ ['tipo','cliente','tel','detalle','imei','estado','aviso','notas'].forEach(k=>o[k]=$('#f_'+k).value.trim());
+ o.precio=+$('#f_precio').value||0;o.costo=+$('#f_costo').value||0;o.pagado=$('#f_pagado').checked;
+ if(!id)D.unshift(o);
+ save();$('#dlg').close();render();
+}
+function dl(){
+ if(!confirm('¿Eliminar este registro?'))return;
+ D=D.filter(x=>x.id!=$('#fid').value);save();$('#dlg').close();render();
+}
+function exp(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));
+ a.download='respaldo-trabajo2-'+hoy()+'.json';a.click();
+}
+function imp(inp){
+ const f=inp.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;
+  if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){D=x;save();render()}}catch(e){alert('Archivo no válido')}};
+ r.readAsText(f);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
