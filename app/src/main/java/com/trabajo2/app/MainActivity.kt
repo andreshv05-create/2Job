@@ -133,7 +133,7 @@ class MainActivity : Activity() {
         web.webChromeClient = object : WebChromeClient() {
             override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Trabajo 2")
+                    .setTitle("2Job")
                     .setMessage(message)
                     .setPositiveButton("Aceptar") { _, _ -> result.confirm() }
                     .setOnCancelListener { result.cancel() }
@@ -143,7 +143,7 @@ class MainActivity : Activity() {
 
             override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Trabajo 2")
+                    .setTitle("2Job")
                     .setMessage(message)
                     .setPositiveButton("Aceptar") { _, _ -> result.confirm() }
                     .setNegativeButton("Cancelar") { _, _ -> result.cancel() }
