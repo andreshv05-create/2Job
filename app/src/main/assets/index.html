@@ -2,15 +2,14 @@
 <html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#000000">
 <title>Mi Trabajo 2</title>
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#0f766e;--pri2:#14b8a6;--warn:#dc2626;--ok:#16a34a;--sh:0 1px 3px rgba(15,23,42,.08)}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c31;--tx:#e8edf6;--mut:#94a3b8;--bd:#22304d;--sh:none}}
+:root{color-scheme:dark;--bg:#000;--card:#111113;--tx:#f4f4f5;--mut:#a1a1aa;--bd:#27272a;--pri:#0d9488;--pri2:#2dd4bf;--warn:#ef4444;--ok:#22c55e;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:100px}
 svg{display:block}
-header{position:sticky;top:0;z-index:8;background:linear-gradient(135deg,var(--pri),#0b4f4a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
+header{position:sticky;top:0;z-index:8;background:#000;border-bottom:1px solid var(--bd);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
 header h1{margin:0;font-size:19px}
 #menu{border:0;background:rgba(255,255,255,.16);color:#fff;width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
 main{padding:14px}
@@ -29,15 +28,15 @@ h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .amt{text-align:right}.amt b{display:block}.amt small{color:var(--ok);font-size:12px}
 .tags{padding:2px 12px 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .t{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bd);color:var(--tx)}
-.s0{background:#fef3c7;color:#92400e}.s1{background:#dbeafe;color:#1e40af}.s2{background:#dcfce7;color:#166534}.s3{background:#e2e8f0;color:#334155}
-.pg{background:#dcfce7;color:#166534}.db{background:#fee2e2;color:#991b1b}.vc{background:var(--warn);color:#fff}
+.s0{background:#422006;color:#fcd34d}.s1{background:#172554;color:#93c5fd}.s2{background:#052e16;color:#86efac}.s3{background:#27272a;color:#d4d4d8}
+.pg{background:#052e16;color:#86efac}.db{background:#450a0a;color:#fca5a5}.vc{background:var(--warn);color:#fff}
 .acts{display:flex;gap:6px;padding:0 12px 12px;flex-wrap:wrap}
 .a{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:600;border:1px solid var(--bd);background:transparent;color:var(--tx);padding:7px 10px;border-radius:10px;text-decoration:none}
 .a.p{background:var(--pri);border-color:var(--pri);color:#fff}.a.wa{color:#16a34a}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
-.seg{display:flex;background:var(--bd);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg{display:flex;background:#18181b;border-radius:12px;padding:3px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0;border-radius:10px;font-size:14px;font-weight:600}
-.seg button.on{background:var(--card);color:var(--pri);box-shadow:var(--sh)}
+.seg button.on{background:#2f2f33;color:#fff}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
 .chips button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:99px;font-size:13px}
 .chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -57,14 +56,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.bars i{display:block;background:linear-gradient(var(--pri2),var(--pri));border-radius:6px 6px 2px 2px;margin-bottom:4px;min-height:3px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:var(--mut);text-align:right;font-weight:600}th:first-child,td:first-child{text-align:left}
 td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90%}
+#toast{border:1px solid var(--bd);position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#27272a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90%}
 #toast.on{opacity:1}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:30}
 #scrim.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;bottom:0;left:0;width:80%;max-width:310px;background:var(--card);z-index:31;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(0,0,0,.25)}
 #drawer.on{transform:none}
-.dh{background:linear-gradient(135deg,var(--pri),#0b4f4a);color:#fff;padding:34px 18px 18px}
-.dh b{font-size:20px;display:block}.dh small{opacity:.85;font-size:13px}
+.dh{background:#000;border-bottom:1px solid var(--bd);color:#fff;padding:34px 18px 16px;display:flex;gap:14px;align-items:center}
+.dh b{font-size:19px;display:block}.dh small{opacity:.7;font-size:13px}.logo{width:48px;height:48px;border-radius:14px;background:#000;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;letter-spacing:-1px}.logo i{font-style:normal;color:var(--pri2)}
 #dnav{padding:10px}
 #dnav button{width:100%;display:flex;align-items:center;gap:14px;border:0;background:none;color:var(--tx);padding:13px 12px;border-radius:12px;font-size:16px;text-align:left}
 #dnav button span{flex:1}#dnav button.on{background:var(--bd);color:var(--pri);font-weight:700}
@@ -76,13 +75,17 @@ td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
 .vb{display:flex;gap:10px;padding:12px;background:#000}.vb button{flex:1;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;background:var(--pri);color:#fff}.vb button.g{background:#334155}
 .ib{display:flex;gap:10px;align-items:center}.ib img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);background:#fff}
 .ib .a{flex:none}
+.acc{display:flex;gap:12px;align-items:center;margin:12px 10px 0;padding:12px;border-radius:14px;background:#18181b;border:1px solid var(--bd)}
+.acc b{display:block;font-size:14px;word-break:break-all}.acc small{color:var(--mut);font-size:12px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
+.gbtn{display:flex;gap:10px;align-items:center;justify-content:center;width:calc(100% - 20px);margin:12px 10px 0;padding:12px;border-radius:12px;border:0;background:#fff;color:#1f2937;font-size:15px;font-weight:600}
 </style></head><body>
 <header><button id="menu" onclick="drw(true)" aria-label="Menú"></button><h1 id="ttl">Mi Trabajo 2</h1></header>
 <main id="m"></main>
 <button id="fab" onclick="ed()" aria-label="Nuevo"></button>
 <div id="toast"></div>
 <div id="scrim" onclick="drw(false)"></div>
-<aside id="drawer"><div class="dh"><b>Mi Trabajo 2</b><small id="fecha"></small></div><div id="dnav"></div><div class="dv">eSIM y liberaciones</div></aside>
+<aside id="drawer"><div class="dh"><div class="logo">2<i>J</i></div><div><b>Mi Trabajo 2</b><small id="fecha"></small></div></div><div id="dacc"></div><div id="dnav"></div><div class="dv">eSIM y liberaciones</div></aside>
 <div id="viewer"><img id="vi" alt=""><div class="vb"><button class="g" onclick="cierra()">Cerrar</button><button onclick="envImg()">Compartir</button></div></div>
 
 <dialog id="dlg"><form class="fm" onsubmit="sv(event)">
@@ -232,6 +235,7 @@ function vResp(){
  <button class="btn g" onclick="$('#rf').click()">Restaurar desde un archivo</button>
  <button class="btn g" onclick="csv()">Compartir como tabla (CSV)</button>`;
 }
+const GSVG='<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const TT={seg:'Seguimiento',todos:'Registros',rep:'Reporte',resp:'Respaldo'};
 let DR=false;
 function drw(o){DR=o;$('#drawer').classList.toggle('on',o);$('#scrim').classList.toggle('on',o)}
@@ -242,6 +246,9 @@ function render(){
  $('#ttl').textContent=TT[V];
  const nv=D.filter(venc).length;
  $('#dnav').innerHTML=[['seg','clock','Seguimiento',nv],['todos','list','Registros',D.length],['rep','chart','Reporte',0],['resp','save','Respaldo',0]].map(x=>`<button class="${V==x[0]?'on':''}" onclick="go('${x[0]}')">${ico(x[1],22)}<span>${x[2]}</span>${x[3]?`<em class="${x[0]=='seg'?'w':''}">${x[3]}</em>`:''}</button>`).join('');
+ const cta=localStorage.gcuenta;
+ $('#dacc').innerHTML=cta?`<div class="acc" onclick="go('resp')"><div class="av">${esc(cta[0].toUpperCase())}</div><div><b>${esc(cta)}</b><small>Google Drive conectado</small></div></div>`
+  :`<button class="gbtn" onclick="drw(false);conectarG()">${GSVG}Iniciar sesión con Google</button>`;
  $('#m').innerHTML=V=='seg'?vSeg():V=='todos'?vTodos():V=='rep'?vRep():vResp();
  if(V=='todos')lst();
 }
