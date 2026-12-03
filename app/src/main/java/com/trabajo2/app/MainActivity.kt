@@ -3,6 +3,9 @@ package com.trabajo2.app
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.KeyguardManager
+import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -121,6 +124,9 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.addJavascriptInterface(Puente(), "Android")
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 3)
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.scheme == "file") return false
@@ -195,6 +201,8 @@ class MainActivity : Activity() {
             if (!listo) pendienteFallo?.invoke(detalle)
             pendienteOk = null
             pendienteFallo = null
+        } else if (requestCode == 4) {
+            web.evaluateJavascript("desbloq(${resultCode == RESULT_OK})", null)
         } else if (requestCode == 1) {
             selector?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             selector = null
@@ -214,7 +222,26 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun pedirAcceso() {
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        @Suppress("DEPRECATION")
+        val i = km.createConfirmDeviceCredentialIntent("2Job", "Desbloquea para entrar")
+        if (i == null) { web.evaluateJavascript("desbloq(true)", null); return }
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, 4)
+    }
+
     inner class Puente {
+        @JavascriptInterface
+        fun programarAvisos(json: String) { Avisos.programar(applicationContext, json) }
+
+        @JavascriptInterface
+        fun puedeBloquear(): Boolean =
+            (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isDeviceSecure
+
+        @JavascriptInterface
+        fun autenticar() { runOnUiThread { pedirAcceso() } }
+
         @JavascriptInterface
         fun compartir(nombre: String, texto: String) {
             runOnUiThread {
