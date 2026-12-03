@@ -93,6 +93,26 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun compartirArchivo(nombre: String, contenido: String) {
+            runOnUiThread {
+                try {
+                    val limpio = nombre.replace(Regex("[^A-Za-z0-9_-]"), "_")
+                    val archivo = File(cacheDir, "$limpio.json")
+                    archivo.writeText(contenido)
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fp", archivo)
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "Guardar respaldo"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "No se pudo crear el respaldo", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun compartirImagen(nombre: String, dataUrl: String) {
             runOnUiThread {
                 try {
