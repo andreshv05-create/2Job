@@ -135,7 +135,6 @@ td{padding:8px 0;border-top:1px solid var(--bd);text-align:right}
 <input type="hidden" id="fid"><input type="hidden" id="f_tipo" value="eSIM">
 <div class="seg"><button type="button" id="bt_e" onclick="setTipo('eSIM')">eSIM</button><button type="button" id="bt_l" onclick="setTipo('Liberación')">Liberación</button></div>
 <div id="invBox"></div>
-<div id="catBox"></div>
 <label class="fl"><span>Cliente</span><input id="f_cliente" required autocomplete="off"></label>
 <label class="fl"><span>WhatsApp / Teléfono</span><input id="f_tel" type="tel" inputmode="tel"></label>
 <label class="fl"><span id="l_det">Plan / País</span><input id="f_detalle" list="dl_det" autocomplete="off"></label>
@@ -333,7 +332,7 @@ function setTipo(t){
  $('#imeiBox').style.display=e?'none':'';
  $('#l_det').textContent=e?'Plan / País':'Marca y modelo / Operador';
  $('#venceBox').style.display=e?'':'none';
- drawInvBox();drawCatBox();
+ drawInvBox();
  $('#dl_det').innerHTML=[...new Set(D.filter(i=>i.tipo==t&&i.detalle).map(i=>i.detalle))].slice(0,40).map(x=>`<option value="${esc(x)}">`).join('');
 }
 function mgv(){const p=+$('#f_precio').value||0,c=+$('#f_costo').value||0;$('#mg').textContent=p||c?'Ganancia: '+$$(p-c):''}
